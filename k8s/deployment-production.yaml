@@ -1,0 +1,192 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: file-importer-go
+  namespace: default
+  labels:
+    app: file-importer-go
+    version: v1.0.0
+    component: data-processing
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: file-importer-go
+  template:
+    metadata:
+      labels:
+        app: file-importer-go
+        version: v1.0.0
+        component: data-processing
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: file-importer
+        image: nirogeloss/file-importer-go:v1.0.0
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: health
+          protocol: TCP
+        env:
+        # Database configuration
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: file-importer-secrets
+              key: database-url
+        
+        # SFTP configuration
+        - name: AWS_HOST
+          valueFrom:
+            secretKeyRef:
+              name: file-importer-secrets
+              key: sftp-host
+        - name: AWS_USER
+          valueFrom:
+            secretKeyRef:
+              name: file-importer-secrets
+              key: sftp-user
+        - name: AWS_KEY_PATH
+          value: "/app/creds/sftp-key"
+        - name: SFTP_TEST_DIR
+          value: "test"
+        
+        # S3/DigitalOcean Spaces configuration
+        - name: S3_ENDPOINT
+          valueFrom:
+            secretKeyRef:
+              name: file-importer-secrets
+              key: s3-endpoint
+        - name: S3_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: file-importer-secrets
+              key: s3-access-key-id
+        - name: S3_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: file-importer-secrets
+              key: s3-secret-access-key
+        - name: S3_BUCKET_NAME
+          value: "srce-devspace"
+        - name: S3_REGION
+          value: "sfo2"
+        
+        # Metrics API configuration
+        - name: METRICS_API_ENDPOINT
+          value: "http://24.144.84.159/"
+        - name: METRICS_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: file-importer-secrets
+              key: metrics-api-key
+        
+        # Processing configuration - optimized for production
+        - name: PROCESSING_INTERVAL_MINUTES
+          value: "5"
+        - name: MAX_CONCURRENT_FILES
+          value: "5"
+        - name: PROCESSING_TIMEOUT_MINUTES
+          value: "10"
+        
+        # Server configuration
+        - name: HEALTH_PORT
+          value: "8080"
+        
+        # File paths
+        - name: TEMP_DIR
+          value: "/tmp"
+        - name: OUTFILES_DIR
+          value: "/app/outfiles"
+        
+        # Resource limits - adjusted for cluster capacity
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        
+        # Volume mounts
+        volumeMounts:
+        - name: sftp-key
+          mountPath: /app/creds
+          readOnly: true
+        - name: temp-storage
+          mountPath: /tmp
+        - name: outfiles-storage
+          mountPath: /app/outfiles
+        
+        # Health checks
+        # Liveness probe - very lenient to allow long-running database operations
+        # With these settings, pod will only be killed after 20 minutes of consecutive failures
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 60        # Wait 1 minute before first check
+          periodSeconds: 60              # Check every 1 minute
+          timeoutSeconds: 10             # 10 second timeout per check
+          failureThreshold: 20           # Allow 20 failures = 20 minutes of downtime before restart
+
+        # Readiness probe - more responsive to mark pod as not ready during processing
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+      
+      # Volumes
+      volumes:
+      - name: sftp-key
+        secret:
+          secretName: file-importer-secrets
+          items:
+          - key: sftp-private-key
+            path: sftp-key
+            mode: 0600
+      - name: temp-storage
+        emptyDir:
+          sizeLimit: 2Gi
+      - name: outfiles-storage
+        emptyDir:
+          sizeLimit: 3Gi
+      
+      # Security context
+      securityContext:
+        runAsNonRoot: false
+        fsGroup: 1001
+      
+      # Restart policy
+      restartPolicy: Always
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: file-importer-go-service
+  namespace: default
+  labels:
+    app: file-importer-go
+spec:
+  selector:
+    app: file-importer-go
+  ports:
+  - name: health
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  type: ClusterIP
