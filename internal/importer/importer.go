@@ -10,12 +10,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/YOUR_USERNAME/high-performance-file-processor/internal/config"
-	"github.com/YOUR_USERNAME/high-performance-file-processor/internal/database"
-	"github.com/YOUR_USERNAME/high-performance-file-processor/internal/metrics"
-	"github.com/YOUR_USERNAME/high-performance-file-processor/internal/s3"
-	"github.com/YOUR_USERNAME/high-performance-file-processor/internal/sftp"
-	"github.com/YOUR_USERNAME/high-performance-file-processor/internal/stamper"
+	"github.com/NTRCodes/high-performance-file-processor/internal/config"
+	"github.com/NTRCodes/high-performance-file-processor/internal/database"
+	"github.com/NTRCodes/high-performance-file-processor/internal/metrics"
+	"github.com/NTRCodes/high-performance-file-processor/internal/s3"
+	"github.com/NTRCodes/high-performance-file-processor/internal/sftp"
+	"github.com/NTRCodes/high-performance-file-processor/internal/stamper"
 
 	"github.com/sirupsen/logrus"
 )

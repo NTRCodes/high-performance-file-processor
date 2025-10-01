@@ -1,4 +1,4 @@
-module github.com/YOUR_USERNAME/high-performance-file-processor
+module github.com/NTRCodes/high-performance-file-processor
 
 go 1.21
 

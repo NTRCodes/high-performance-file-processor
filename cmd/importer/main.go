@@ -8,9 +8,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/YOUR_USERNAME/high-performance-file-processor/internal/config"
-	"github.com/YOUR_USERNAME/high-performance-file-processor/internal/importer"
-	"github.com/YOUR_USERNAME/high-performance-file-processor/internal/server"
+	"github.com/NTRCodes/high-performance-file-processor/internal/config"
+	"github.com/NTRCodes/high-performance-file-processor/internal/importer"
+	"github.com/NTRCodes/high-performance-file-processor/internal/server"
 )
 
 func main() {
