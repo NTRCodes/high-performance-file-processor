@@ -16,7 +16,7 @@
 
 A high-performance Go rewrite of the Python file import system (FileImport2), designed to process member data files from UBC AWS SFTP with **22x performance improvement**.
 
-## 🎯 Performance Goals
+## Performance Goals
 
 | Metric | Python Baseline | Go Target | Improvement |
 |--------|-----------------|-----------|-------------|
@@ -25,7 +25,7 @@ A high-performance Go rewrite of the Python file import system (FileImport2), de
 | **Backlog clearance** | 42.5 hours | 2 hours | **21x faster** |
 | **Concurrent processing** | 1 file | 5 files | **5x parallelism** |
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
@@ -44,7 +44,7 @@ A high-performance Go rewrite of the Python file import system (FileImport2), de
 └─────────────────┘    └──────────────────┘
 ```
 
-## 🚀 Key Features
+## Key Features
 
 ### Performance Optimizations
 - **Concurrent file processing** (5 files simultaneously)
@@ -67,7 +67,7 @@ A high-performance Go rewrite of the Python file import system (FileImport2), de
 - Business value metrics calculation
 - Real-time processing statistics
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 FileImportGo/
@@ -87,7 +87,7 @@ FileImportGo/
 └── README.md              # This file
 ```
 
-## 🔧 Configuration
+## Configuration
 
 The application is configured via environment variables:
 
@@ -123,7 +123,7 @@ METRICS_API_KEY="your-api-key"
 HEALTH_PORT=8080
 ```
 
-## 🐳 Docker Usage
+## Docker Usage
 
 ### Build
 ```bash
@@ -142,7 +142,7 @@ docker run -d \
   file-importer-go
 ```
 
-## ☸️ Kubernetes Deployment
+##  Kubernetes Deployment
 
 ### 1. Create Secrets
 ```bash
@@ -172,7 +172,7 @@ kubectl port-forward svc/file-importer-go-service 8080:8080
 curl http://localhost:8080/health
 ```
 
-## 🛠️ Utility Scripts
+##  Utility Scripts
 
 The project includes several helpful scripts for deployment and troubleshooting:
 
@@ -229,7 +229,7 @@ chmod +x fix-deployment.sh
 - Applies correct production deployment
 - Shows status and logs
 
-## 📊 Monitoring
+## Monitoring
 
 ### Health Endpoints
 - `GET /health` - Overall health status
@@ -251,7 +251,7 @@ chmod +x fix-deployment.sh
 }
 ```
 
-## 🔄 Processing Pipeline
+## Processing Pipeline
 
 1. **SFTP Discovery** - List files in test directory
 2. **Concurrent Download** - Download up to 5 files simultaneously
@@ -262,7 +262,7 @@ chmod +x fix-deployment.sh
 7. **Cleanup** - Remove processed files from SFTP
 8. **Metrics** - Report performance and value metrics
 
-## 📈 Performance Metrics
+## Performance Metrics
 
 The system tracks and reports:
 - **Processing time** per stage and overall
@@ -271,7 +271,7 @@ The system tracks and reports:
 - **Performance gain** vs Python baseline
 - **Error rates** and retry statistics
 
-## 🔒 Security
+## Security
 
 - **Non-root container** execution
 - **Read-only filesystem** where possible
@@ -279,7 +279,7 @@ The system tracks and reports:
 - **Resource limits** to prevent resource exhaustion
 - **Network policies** (configure as needed)
 
-## 🚀 Migration from Python
+## Migration from Python
 
 1. **Deploy Go version** alongside Python version
 2. **Validate performance** against baseline metrics
@@ -287,7 +287,7 @@ The system tracks and reports:
 4. **Gradually increase processing** (adjust MAX_CONCURRENT_FILES)
 5. **Decommission Python version** once confident
 
-## 🛠️ Development
+##  Development
 
 ### Prerequisites
 - Go 1.21+
@@ -310,7 +310,7 @@ go build -o file-importer ./cmd/importer
 ./file-importer
 ```
 
-## 📝 Value Proposition
+## Value Proposition
 
 - **$1.85 cost savings** per file vs manual processing
 - **$2,579 total automation value** for current 1,400 file backlog

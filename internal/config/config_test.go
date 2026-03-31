@@ -52,3 +52,27 @@ func TestValidation(t *testing.T) {
 		t.Error("Expected validation error for missing required config")
 	}
 }
+
+func TestDemoMode(t *testing.T) {
+	// Demo mode must load successfully without any required env vars
+	os.Unsetenv("DATABASE_URL")
+	os.Unsetenv("AWS_HOST")
+	os.Unsetenv("AWS_USER")
+	os.Unsetenv("AWS_KEY_PATH")
+	os.Setenv("DEMO_MODE", "true")
+	defer os.Unsetenv("DEMO_MODE")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Demo mode should not require external credentials, got error: %v", err)
+	}
+	if !cfg.DemoMode {
+		t.Error("Expected DemoMode to be true")
+	}
+	if cfg.DemoDataDir == "" {
+		t.Error("Expected DemoDataDir to have a default value")
+	}
+	if cfg.DemoOutputDir == "" {
+		t.Error("Expected DemoOutputDir to have a default value")
+	}
+}

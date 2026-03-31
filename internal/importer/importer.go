@@ -20,14 +20,46 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
+// sftpClientIface defines the SFTP operations used by the importer.
+type sftpClientIface interface {
+	ListFiles() ([]os.FileInfo, error)
+	DownloadFile(remoteFile, localPath string) error
+	RemoveFile(filename string) error
+	Reconnect() error
+	Health() error
+	Close() error
+}
+
+// s3ClientIface defines the S3 operations used by the importer.
+type s3ClientIface interface {
+	UploadFile(localPath, s3Key string) error
+	Health() error
+}
+
+// dbClientIface defines the database operations used by the importer.
+type dbClientIface interface {
+	ImportCopy(filePath string) error
+	BatchImportUpsert(batchSize int) error
+	GetImportStats() (map[string]interface{}, error)
+	Health() error
+	Close() error
+}
+
+// metricsClientIface defines the metrics operations used by the importer.
+type metricsClientIface interface {
+	SendBatchMetrics(batchID string, totalFiles, processedFiles int, startTime time.Time, success bool, errorMsg string) error
+	SendFileMetrics(batchJobID int, filename string, stageTimes map[string]float64, success bool, errorMsg string) error
+	Health() error
+}
+
 // Importer handles the main file import operations
 type Importer struct {
 	config        *config.Config
 	logger        *logrus.Logger
-	sftpClient    *sftp.Client
-	s3Client      *s3.Client
-	dbClient      *database.Client
-	metricsClient *metrics.Client
+	sftpClient    sftpClientIface
+	s3Client      s3ClientIface
+	dbClient      dbClientIface
+	metricsClient metricsClientIface
 	stamper       *stamper.Stamper
 	mu            sync.RWMutex
 	isProcessing  bool

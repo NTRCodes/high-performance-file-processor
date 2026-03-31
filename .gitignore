@@ -42,6 +42,9 @@ creds/
 *.pem
 secrets.yaml
 
+# Demo mode generated output (input data in demo-data/ is committed as examples)
+demo-output/
+
 # Logs
 *.log
 logs/

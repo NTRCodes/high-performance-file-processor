@@ -20,8 +20,16 @@ func main() {
 		log.Fatalf("Failed to load configuration: %v", err)
 	}
 
-	// Initialize the file importer
-	fileImporter, err := importer.New(cfg)
+	// Initialize the file importer — demo mode requires no external services
+	var fileImporter *importer.Importer
+	if cfg.DemoMode {
+		log.Println("DEMO MODE enabled — no SFTP, database, S3, or Metrics API required")
+		log.Printf("  Input:  %s  (synthetic CSV files will be generated on first run)", cfg.DemoDataDir)
+		log.Printf("  Output: %s  (stamped files and simulated S3 uploads land here)", cfg.DemoOutputDir)
+		fileImporter, err = importer.NewDemo(cfg)
+	} else {
+		fileImporter, err = importer.New(cfg)
+	}
 	if err != nil {
 		log.Fatalf("Failed to initialize importer: %v", err)
 	}

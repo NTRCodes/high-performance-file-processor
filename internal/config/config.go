@@ -39,6 +39,11 @@ type Config struct {
 	// File paths
 	TempDir     string
 	OutfilesDir string
+
+	// Demo mode - runs without any external services using synthetic local data
+	DemoMode      bool
+	DemoDataDir   string
+	DemoOutputDir string
 }
 
 // Load reads configuration from environment variables
@@ -73,8 +78,13 @@ func Load() (*Config, error) {
 		HealthPort: getEnvAsIntOrDefault("HEALTH_PORT", 8080),
 
 		// File paths
-		TempDir:     getEnvOrDefault("TEMP_DIR", "/tmp"),
+		TempDir:     getEnvOrDefault("TEMP_DIR", os.TempDir()),
 		OutfilesDir: getEnvOrDefault("OUTFILES_DIR", "outfiles"),
+
+		// Demo mode
+		DemoMode:      getEnvOrDefault("DEMO_MODE", "") == "true" || getEnvOrDefault("DEMO_MODE", "") == "1",
+		DemoDataDir:   getEnvOrDefault("DEMO_DATA_DIR", "demo-data"),
+		DemoOutputDir: getEnvOrDefault("DEMO_OUTPUT_DIR", "demo-output"),
 	}
 
 	// Validate required configuration
@@ -87,6 +97,11 @@ func Load() (*Config, error) {
 
 // validate checks that all required configuration is present
 func (c *Config) validate() error {
+	// Demo mode requires no external services
+	if c.DemoMode {
+		return nil
+	}
+
 	required := map[string]string{
 		"DATABASE_URL": c.DatabaseURL,
 		"AWS_HOST":     c.SFTPHost,

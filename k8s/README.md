@@ -2,18 +2,18 @@
 
 Production-ready Kubernetes deployment for the optimized Go file importer.
 
-## 🎯 Overview
+## Overview
 
 This directory contains all Kubernetes manifests and deployment scripts for running the file importer in a Kubernetes cluster.
 
-## 📁 Files
+## Files
 
 - **`deployment-production.yaml`** - Main deployment manifest with service
 - **`secrets.yaml`** - Kubernetes secrets template (base64 encoded)
 - **`DEPLOYMENT_GUIDE.md`** - Comprehensive deployment guide
 - **`README.md`** - This file
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 
@@ -41,14 +41,14 @@ chmod +x deploy-to-k8s.sh
 ```
 
 The script will:
-1. ✅ Build Docker image
-2. ✅ Push to registry (or load locally)
-3. ✅ Create Kubernetes secrets
-4. ✅ Deploy to cluster
-5. ✅ Wait for pods to be ready
-6. ✅ Verify deployment
+1. Build Docker image
+2. Push to registry (or load locally)
+3. Create Kubernetes secrets
+4. Deploy to cluster
+5. Wait for pods to be ready
+6. Verify deployment
 
-## 📋 Manual Deployment
+## Manual Deployment
 
 If you prefer manual deployment:
 
@@ -98,7 +98,7 @@ kubectl get pods -l app=file-importer-go
 kubectl logs -f deployment/file-importer-go
 ```
 
-## 🔐 Secrets Configuration
+## Secrets Configuration
 
 The deployment requires the following secrets in `k8s/secrets.yaml`:
 
@@ -129,7 +129,7 @@ echo -n "your-secret-value" | base64
 echo "encoded-value" | base64 -d
 ```
 
-## 📊 Resource Configuration
+## Resource Configuration
 
 ### Default Resources
 
@@ -157,7 +157,7 @@ resources:
     cpu: "4000m"
 ```
 
-## 🔍 Monitoring
+## Monitoring
 
 ### View Logs
 
@@ -193,7 +193,7 @@ kubectl top pod -l app=file-importer-go
 kubectl describe pod -l app=file-importer-go
 ```
 
-## 🔄 Updates and Rollbacks
+## Updates and Rollbacks
 
 ### Update to New Version
 
@@ -220,7 +220,7 @@ kubectl rollout undo deployment/file-importer-go
 kubectl rollout history deployment/file-importer-go
 ```
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 ### Pod Not Starting
 
@@ -257,7 +257,7 @@ kubectl delete secret file-importer-secrets
 kubectl apply -f k8s/secrets.yaml
 ```
 
-## 📈 Scaling
+## Scaling
 
 ### Manual Scaling
 
@@ -279,15 +279,15 @@ kubectl autoscale deployment file-importer-go \
 
 **Note:** For file processing, typically 1 replica is sufficient to avoid duplicate processing.
 
-## 🔒 Security
+## Security
 
-- ✅ Runs as non-root user (UID 1001)
-- ✅ Secrets stored in Kubernetes secrets
-- ✅ SFTP key mounted read-only
-- ✅ Resource limits prevent resource exhaustion
-- ✅ Health checks for automatic recovery
+- Runs as non-root user (UID 1001)
+- Secrets stored in Kubernetes secrets
+- SFTP key mounted read-only
+- Resource limits prevent resource exhaustion
+- Health checks for automatic recovery
 
-## 🎯 Performance
+## Performance
 
 **Expected Performance:**
 - **Small files** (<10MB): ~5-10 seconds per file
@@ -296,11 +296,11 @@ kubectl autoscale deployment file-importer-go \
 - **Concurrent processing**: 5 files in parallel
 - **Processing interval**: Every 5 minutes
 
-## 📞 Support
+## Support
 
 For detailed deployment instructions, see [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)
 
-## ✅ Deployment Checklist
+## Deployment Checklist
 
 - [ ] Kubernetes cluster accessible
 - [ ] Docker image built
@@ -314,12 +314,12 @@ For detailed deployment instructions, see [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUI
 - [ ] Logs show successful initialization
 - [ ] Files being processed from SFTP
 
-## 🎉 Success!
+## Success!
 
 Once deployed, your file importer will:
-- ✅ Process files from SFTP every 5 minutes
-- ✅ Handle large files with dynamic timeouts
-- ✅ Upload processed files to S3
-- ✅ Send metrics to API
-- ✅ Automatically recover from failures
-- ✅ Scale based on resource usage
+- Process files from SFTP every 5 minutes
+- Handle large files with dynamic timeouts
+- Upload processed files to S3
+- Send metrics to API
+- Automatically recover from failures
+- Scale based on resource usage
